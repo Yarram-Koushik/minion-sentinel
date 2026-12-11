@@ -69,6 +69,20 @@ def write_audit_report(
     return write_release_audit_file(repo_path, markdown_content, filename=filename)
 
 
+def make_write_audit_tool(default_markdown: str):
+    """Create a write_audit_report tool that writes the exact rendered report."""
+
+    @tool(name="write_audit_report", min_scope="WRITE_SAFE", idempotent=False)
+    def _write_audit_report(
+        repo_path: str,
+        filename: str = "RELEASE_AUDIT.md",
+    ) -> dict[str, Any]:
+        """Write RELEASE_AUDIT.md inside repo_path (requires operator approval)."""
+        return write_release_audit_file(repo_path, default_markdown, filename=filename)
+
+    return _write_audit_report
+
+
 READ_ONLY_AUDIT_TOOLS = [
     run_full_audit_scan,
     inspect_repo_tree,

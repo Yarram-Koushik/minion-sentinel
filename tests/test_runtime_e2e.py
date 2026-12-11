@@ -111,11 +111,9 @@ class _ScriptedOpenMinionRuntime:
         forced = payload.get("forced_tools") or []
         if "write_audit_report" in forced:
             repo_val = payload["message"].split("Write RELEASE_AUDIT.md inside ", 1)[1].rstrip(".")
-            md_body = payload["override_system_prompt"].split("markdown_content:\n", 1)[1]
             req = {
                 "repo_path": repo_val,
                 "filename": "RELEASE_AUDIT.md",
-                "markdown_content": md_body,
             }
             tool_spec = self.tools.get("write_audit_report")
             decision = self.action_policy.check(

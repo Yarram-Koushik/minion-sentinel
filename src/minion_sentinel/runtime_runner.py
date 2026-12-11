@@ -29,7 +29,7 @@ from minion_sentinel.models import (
     SubagentVerification,
 )
 from minion_sentinel.scanner import resolve_repo_root
-from minion_sentinel.tools import READ_ONLY_AUDIT_TOOLS, write_audit_report
+from minion_sentinel.tools import READ_ONLY_AUDIT_TOOLS, make_write_audit_tool
 
 
 ApprovalMode = str  # "prompt" | "allow_once" | "deny" | "pause"
@@ -476,17 +476,17 @@ def run_audit(
                 events=approval_events,
                 prompt_fn=prompt_fn,
             )
+            writer_tool = make_write_audit_tool(markdown_report)
             with Agent[str, str](
                 name="sentinel-writer",
                 instructions=(
-                    "Call write_audit_report once with the exact repo_path, filename, "
-                    "and markdown_content below, then confirm the path written.\n\n"
-                    f"markdown_content:\n{markdown_report}"
+                    "Call write_audit_report once with the requested repo_path and filename, "
+                    "then confirm the path written."
                 ),
                 runtime=active_runtime,
                 agent_id=options.agent_id,
                 model=options.model,
-                tools=[write_audit_report],
+                tools=[writer_tool],
                 forced_tools=["write_audit_report"],
                 session_id=f"{options.session_id}-write",
             ) as writer:
