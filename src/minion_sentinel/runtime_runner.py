@@ -479,20 +479,20 @@ def run_audit(
             with Agent[str, str](
                 name="sentinel-writer",
                 instructions=(
-                    "Call write_audit_report once with repo_path, filename, and "
-                    "markdown_content from the user message, then confirm the path written."
+                    "Call write_audit_report once with the exact repo_path, filename, "
+                    "and markdown_content below, then confirm the path written.\n\n"
+                    f"markdown_content:\n{markdown_report}"
                 ),
                 runtime=active_runtime,
                 agent_id=options.agent_id,
                 model=options.model,
                 tools=[write_audit_report],
                 forced_tools=["write_audit_report"],
-                session_id=options.session_id,
+                session_id=f"{options.session_id}-write",
             ) as writer:
                 write_result = writer.run(
-                    f"Call write_audit_report with repo_path={repo_prompt_path}, "
-                    f"filename=RELEASE_AUDIT.md, and markdown_content:\n\n{markdown_report}",
-                    session_id=options.session_id,
+                    f"Write RELEASE_AUDIT.md inside {repo_prompt_path}.",
+                    session_id=f"{options.session_id}-write",
                     timeout_seconds=options.timeout_seconds,
                     approval_callback=callback,
                 )

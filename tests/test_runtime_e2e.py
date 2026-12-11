@@ -110,9 +110,8 @@ class _ScriptedOpenMinionRuntime:
 
         forced = payload.get("forced_tools") or []
         if "write_audit_report" in forced:
-            marker = "and markdown_content:\n\n"
-            header, md_body = payload["message"].split(marker, 1)
-            repo_val = header.split("repo_path=", 1)[1].split(", filename=", 1)[0].strip()
+            repo_val = payload["message"].split("Write RELEASE_AUDIT.md inside ", 1)[1].rstrip(".")
+            md_body = payload["override_system_prompt"].split("markdown_content:\n", 1)[1]
             req = {
                 "repo_path": repo_val,
                 "filename": "RELEASE_AUDIT.md",

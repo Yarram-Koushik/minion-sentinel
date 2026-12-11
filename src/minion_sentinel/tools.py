@@ -62,7 +62,7 @@ def run_full_audit_scan(repo_path: str, base_ref: str = "HEAD") -> dict[str, Any
 @tool(name="write_audit_report", min_scope="WRITE_SAFE", idempotent=False)
 def write_audit_report(
     repo_path: str,
-    markdown_content: str,
+    markdown_content: str = "",
     filename: str = "RELEASE_AUDIT.md",
 ) -> dict[str, Any]:
     """Write RELEASE_AUDIT.md inside repo_path (requires operator approval)."""
