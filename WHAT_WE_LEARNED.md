@@ -45,6 +45,5 @@ Building and live-testing `minion-sentinel` against **`openminion==0.1.26`** (so
 ### Finding 5: `task_update` quote provenance rejects JSON-containing user inputs on lighter models
 - **Observation:** Including raw JSON snippets (quotes/brackets) or Windows backslashes in `user_input` causes lighter models (`gemini-3.5-flash-lite`) to fail `user_quote in user_input` inside `resolve_entry_task_update`, returning `"I could not safely update the task conditions."` Keeping `user_input` concise plain prose and moving structured context to `instructions` avoids this cleanly.
 
-### Finding 6: `WRITE_SAFE` default `idempotent=True` skips confirmation + `TurnResponse.telemetry` token counts stay `0`
-- `@tool(min_scope="WRITE_SAFE")` defaults to `idempotent=True`, setting `default_confirm=False` in `derive_tool_risk_spec`. Callers expecting confirmation must pass `idempotent=False`.
-- `APIRuntime.submit_turn()` returned `TurnResponse.telemetry.tokens_in == 0` and `tokens_out == 0` on live runs even while `telemetry.db` recorded real token counts.
+### Finding 6: `APIRuntime.submit_turn()` reports `TurnResponse.telemetry.tokens_in/out == 0`
+- On live Gemini runs, `APIRuntime.submit_turn()` returned `TurnResponse.telemetry.tokens_in == 0` and `tokens_out == 0` (while `duration_ms` was populated), even though `telemetry.db` recorded real `provider_input_tokens` and `provider_output_tokens` for the same turn.
