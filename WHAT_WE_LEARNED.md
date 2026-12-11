@@ -13,8 +13,8 @@ Building and live-testing `minion-sentinel` against **`openminion==0.1.26`** (so
 
 ## Reproducible Bugs & Rough Edges (With Root Cause Evidence)
 
-### Bug 1 (High Impact): `bridge._decode_bridge_json_like()` double-parses `ClosureJudgment.final_answer` from `str` to `dict`, breaking `Agent(output_type=...)`
-- **Reported Upstream:** [openminion/openminion#1087](https://github.com/openminion/openminion/issues/1087)
+### Bug 1 (High Impact — Maintainer Confirmed): `bridge._decode_bridge_json_like()` double-parses `ClosureJudgment.final_answer` from `str` to `dict`, breaking `Agent(output_type=...)`
+- **Reported Upstream:** [openminion/openminion#1087](https://github.com/openminion/openminion/issues/1087) *(confirmed by maintainer `@wireindevice` at `bridge.py` normalization owner; kept proposal-only under standing provider/brain/core hold)*
 - **Affected Version:** `openminion==0.1.26` (`src/openminion/modules/llm/providers/bridge.py`, lines 68–109)
 - **Steps to Reproduce:**
   1. Run an `Agent(output_type=MyPydanticModel, instructions="Return only raw JSON...")` against an OpenAI-compatible provider (e.g., `gemini-3.1-flash-lite`).
@@ -32,10 +32,11 @@ Building and live-testing `minion-sentinel` against **`openminion==0.1.26`** (so
 - **Actual Behavior:** `openminion.db` retains `undelivered_response_pending`, so `gateway_routing` replays the `submit_turn()` summary in ~259ms (`provider_calls_total: 0`, `thread_decision_action: "replay"`) and skips the second agent turn completely.
 - **Recommendation:** Treat `deliver=False` in `APIRuntime.submit_turn()` identically to `caller_handles_delivery="true"` in `Agent._build_payload()`.
 
-### Finding 3: `openminion doctor --json` outputs non-JSON text on missing config & mixes `INFO` logs into `--json` stdout
+### Finding 3: `openminion doctor --json` emits non-JSON `stderr` on missing config (and 80 bootstrap `INFO` lines on `stderr`)
 - **Reported Upstream:** [openminion/openminion#1088](https://github.com/openminion/openminion/issues/1088)
-- **Steps to Reproduce:** Run `openminion doctor --json` with no `agents.json`, or `openminion doctor --check-turn --json` with a configured provider.
-- **Actual:** Missing config prints plain text (`openminion: config file not found: ...`). `--check-turn --json` writes 200+ `INFO` log lines before the JSON block on stdout, breaking `json.loads()`.
+- **Verified Behavior (separated `stdout`/`stderr` on Windows 11, `0.1.26`):**
+  - **Missing config:** `openminion --config missing.json doctor --json` exits `2` with empty `stdout` and plain-text `openminion: config file not found: ...` on `stderr` (fails in `ConfigManager` before `doctor` runs).
+  - **Valid config:** `doctor --json` exits `0` with valid parseable JSON on `stdout` (`273,542` bytes) and `80` bootstrap `INFO` lines on `stderr` (our initial shell runner merged `stdout`+`stderr`; separated capture confirms `stdout` itself stays valid JSON).
 
 ### Finding 4: `openminion skill test` flattens H2 sections after YAML frontmatter + H1
 - **Steps to Reproduce:** Put YAML frontmatter, `# Title`, `## Goal`, `## Procedure` in `SKILL.md` and run `openminion skill test`.
